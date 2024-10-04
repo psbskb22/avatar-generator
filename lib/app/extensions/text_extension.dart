@@ -1,7 +1,7 @@
 String enumToString(Object o) => o.toString().split('.').last;
 
-List<String> enumToList(List<dynamic> _enumList) =>
-    _enumList.map((value) => enumToString(value).replaceAll('_', '-')).toList();
+List<String> enumToList(List<dynamic> enumList) =>
+    enumList.map((value) => enumToString(value).replaceAll('_', '-')).toList();
 
 extension StringCasingExtension on String {
   String toCapitalized() =>

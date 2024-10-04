@@ -1,5 +1,3 @@
-import 'package:avatar_generator/app/common/app_bar.dart';
-import 'package:avatar_generator/app/common/app_drawer.dart';
 import 'package:avatar_generator/app/modules/home/cubits/avatar_generator_cubit.dart';
 import 'package:avatar_generator/app/modules/home/views/avatar_editor/avatar_editor.dart';
 import 'package:flutter/material.dart';

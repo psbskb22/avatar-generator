@@ -18,14 +18,14 @@ class AvatarGenerator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    GlobalKey? _key;
+    GlobalKey? key;
     Uint8List? pngByte;
 
     return Stack(
       children: [
         Container(
           decoration: BoxDecoration(
-              color: Get.theme.colorScheme.background,
+              color: Get.theme.colorScheme.surface,
               boxShadow: [
                 BoxShadow(
                   color: Get.theme.colorScheme.shadow.withOpacity(0.05),
@@ -56,7 +56,7 @@ class AvatarGenerator extends StatelessWidget {
                       if (state is CustomHasDataState) {
                         AvatarData avatarData = state.data;
                         return WidgetToImage(child: (key) {
-                          _key = key;
+                          key = key;
                           return SvgPicture.network(
                             avatarData.url,
                             width: 1000,
@@ -86,7 +86,7 @@ class AvatarGenerator extends StatelessWidget {
             if (state is CustomHasDataState) {
               AvatarData avatarData = state.data;
               Future<String?> getImagePath() async {
-                pngByte = await Utils.capture(_key!);
+                pngByte = await Utils.capture(key!);
                 String? path =
                     await Utils.saveUint8ListImage(pngByte!, 'my_avatar_image');
                 return path;
@@ -106,7 +106,7 @@ class AvatarGenerator extends StatelessWidget {
                         String? path =
                             await FutureLoaderWidget().loader(getImagePath());
                         path != null
-                            ? Share.shareFiles([path],
+                            ? Share.shareXFiles([XFile(path)],
                                 subject:
                                     'Avatar Of ${avatarData.name.toTitleCase}')
                             : null;

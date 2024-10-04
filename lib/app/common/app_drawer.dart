@@ -18,7 +18,8 @@ class CustomAppDrawer extends StatelessWidget {
       children: [
         Container(
           height: 300,
-          decoration: BoxDecoration(color: Theme.of(context).backgroundColor),
+          decoration:
+              BoxDecoration(color: Theme.of(context).colorScheme.surface),
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -48,13 +49,13 @@ class CustomAppDrawer extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
-            color: Theme.of(context).backgroundColor,
-            child: SizedBox(
+            color: Theme.of(context).colorScheme.surface,
+            child: const SizedBox(
               height: 60,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: const [
+                children: [
                   Icon(Icons.person, color: Colors.white),
                   SizedBox(
                     width: 10,
@@ -100,13 +101,13 @@ class CustomAppDrawer extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
-            color: Theme.of(context).backgroundColor,
-            child: SizedBox(
+            color: Theme.of(context).colorScheme.surface,
+            child: const SizedBox(
               height: 60,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: const [
+                children: [
                   Icon(
                     Icons.details_rounded,
                     color: Colors.white,
@@ -152,18 +153,18 @@ class _ThemeDataSettingsState extends State<ThemeDataSettings> {
                 showThemeDataSetting = !showThemeDataSetting;
               });
             },
-            color: Theme.of(context).backgroundColor,
+            color: Theme.of(context).colorScheme.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
               children: [
-                SizedBox(
+                const SizedBox(
                   height: 60,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: const [
+                    children: [
                       Icon(Icons.settings, color: Colors.white),
                       SizedBox(
                         width: 10,

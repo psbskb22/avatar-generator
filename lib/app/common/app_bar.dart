@@ -1,4 +1,3 @@
-import 'package:avatar_generator/app/common/custom_widget.dart';
 import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget {

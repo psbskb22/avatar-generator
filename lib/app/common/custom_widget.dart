@@ -259,8 +259,8 @@ class _CustomInputFieldState extends State<CustomInputField> {
               gapPadding: 0,
               borderSide: BorderSide(
                   color: widget.borderColor, width: widget.borderStoke),
-              borderRadius:
-                  widget.borderRadius ?? BorderRadius.all(Radius.circular(10)),
+              borderRadius: widget.borderRadius ??
+                  const BorderRadius.all(Radius.circular(10)),
             ),
             // border: OutlineInputBorder(
             //   borderSide: BorderSide(color: borderColor, width: borderStoke),
@@ -426,7 +426,7 @@ class _CustomDropDownState extends State<CustomDropDown> {
                       BorderRadius.circular(10)),
               widget.listItems,
             );
-            Overlay.of(context)!.insert(floatingDropdown!);
+            Overlay.of(context).insert(floatingDropdown!);
           }
           isDropdownOpened = !isDropdownOpened;
         });

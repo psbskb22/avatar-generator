@@ -22,7 +22,7 @@ class FutureProgressIndicator<T> extends StatelessWidget {
             child: Container(
               height: 100,
               width: 100,
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.grey,
                 borderRadius: BorderRadius.circular(20),

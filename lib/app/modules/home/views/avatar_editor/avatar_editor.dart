@@ -122,7 +122,7 @@ class _StyleSelectorWidgetState extends State<StyleSelectorWidget> {
                     decoration: BoxDecoration(
                       color: selectedStyleIndex == i
                           ? Get.theme.colorScheme.primaryContainer
-                          : Get.theme.colorScheme.background,
+                          : Get.theme.colorScheme.surface,
                       border: Border.all(
                         color: Get.theme.colorScheme.primaryContainer,
                         width: 2,
