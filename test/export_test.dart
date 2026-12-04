@@ -55,6 +55,41 @@ void main() {
     }
   });
 
+  test('every part fits its space in the atlas, so none is cut off', () async {
+    // Each part painted without the atlas's clip, with room round it: any
+    // paint in that room would be cut off in the atlas.
+    const margin = 24.0;
+    final cut = <String>[];
+    for (final part in allAvatarParts) {
+      final width = ((part.size.width + margin * 2) * partResolution).ceil();
+      final height = ((part.size.height + margin * 2) * partResolution).ceil();
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder)
+        ..scale(partResolution)
+        ..translate(margin, margin);
+      part.paint(canvas);
+      final image = await recorder.endRecording().toImage(width, height);
+      final pixels = await rgba(image);
+      final inside = ui.Rect.fromLTWH(
+        margin * partResolution,
+        margin * partResolution,
+        part.size.width * partResolution,
+        part.size.height * partResolution,
+      );
+      var outside = 0;
+      for (var y = 0; y < height; y++) {
+        for (var x = 0; x < width; x++) {
+          if (pixels[(y * width + x) * 4 + 3] > 0 &&
+              !inside.contains(ui.Offset(x + 0.5, y + 0.5))) {
+            outside++;
+          }
+        }
+      }
+      if (outside > 0) cut.add('${part.name} ($outside pixels)');
+    }
+    expect(cut, isEmpty);
+  });
+
   test(
     'draws the avatar in the middle, and nothing around it without a backdrop',
     () async {

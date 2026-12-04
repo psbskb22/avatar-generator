@@ -20,6 +20,28 @@ final class AvatarPart {
   final void Function(Canvas canvas) paint;
 }
 
+/// A part [paint]ed in a [size] space with [room] units more all round, for
+/// parts that reach past their space (curls, a headband's thickness), so
+/// the atlas doesn't cut them off. Its middle stays at [center].
+AvatarPart _roomy(
+  String name,
+  Size size,
+  Offset center,
+  double room,
+  void Function(Canvas canvas) paint,
+) => AvatarPart(
+  name,
+  Size(size.width + room * 2, size.height + room * 2),
+  center,
+  (c) {
+    c
+      ..save()
+      ..translate(room, room);
+    paint(c);
+    c.restore();
+  },
+);
+
 /// Pixels painted per skeleton unit, so parts stay sharp on big screens.
 const partResolution = 2.0;
 
@@ -421,14 +443,16 @@ List<AvatarPart> _facialHair() {
 // ── Hair ────────────────────────────────────────────────────────────────
 
 /// Hair in front of the face: a 150-unit square over the head, the top of
-/// the head at y 25, the face from x 25 to 125.
+/// the head at y 25, the face from x 25 to 125, and room round it for the
+/// top curl and the mohawk's tip.
 List<AvatarPart> _hairFront() {
   const size = Size(150, 152);
   const center = Offset(0, -72);
+  const room = 4.0;
+  AvatarPart part(String name, void Function(Canvas c) paint) =>
+      _roomy(name, size, center, room, paint);
   AvatarPart hair(String style, Path path, {double shade = 0.74}) =>
-      AvatarPart('hair_front_$style', size, center, (c) {
-        _shape(c, path, shadeFrom: shade);
-      });
+      part('hair_front_$style', (c) => _shape(c, path, shadeFrom: shade));
   final curls = _union([
     Path()..addOval(const Rect.fromLTRB(22, 14, 128, 76)),
     for (var a = 0; a <= 8; a++)
@@ -488,7 +512,7 @@ List<AvatarPart> _hairFront() {
           'M 22 76 Q 20 20 75 18 Q 130 20 128 76 Q 110 52 75 50 Q 40 52 22 76 Z',
         ),
       ),
-    AvatarPart('hair_front_mohawk', size, center, (c) {
+    part('hair_front_mohawk', (c) {
       c.drawPath(
         _svg(
           'M 26 64 Q 26 26 75 24 Q 124 26 124 64 Q 100 48 75 48 Q 50 48 26 64 Z',
@@ -505,14 +529,18 @@ List<AvatarPart> _hairFront() {
 }
 
 /// Hair behind the head: the top of the head at y 22, the face from x 36
-/// to 136, the shoulders at y 160.
+/// to 136, the shoulders at y 160, and room round it for the outer curls.
 List<AvatarPart> _hairBack() {
   const size = Size(172, 208);
   const center = Offset(0, -40);
-  AvatarPart hair(String style, Path path) =>
-      AvatarPart('hair_back_$style', size, center, (c) {
-        _shape(c, path, fill: _shade);
-      });
+  const room = 10.0;
+  AvatarPart hair(String style, Path path) => _roomy(
+    'hair_back_$style',
+    size,
+    center,
+    room,
+    (c) => _shape(c, path, fill: _shade),
+  );
   return [
     hair(
       'long',
@@ -725,7 +753,8 @@ final clothesParts = <AvatarPart>[
       _line2(c, _svg('M $x 74 L $x 90'), color: _deep, width: 2);
     }
   }),
-  AvatarPart('acc_headphones', const Size(156, 112), const Offset(0, -74), (c) {
+  // Room for the top of the thick band.
+  _roomy('acc_headphones', const Size(156, 112), const Offset(0, -74), 4, (c) {
     final band = _svg('M 16 70 Q 14 4 78 4 Q 142 4 140 70');
     c
       ..drawPath(band, _stroke(ink, 12))
