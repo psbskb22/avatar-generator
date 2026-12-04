@@ -48,7 +48,9 @@ class _AvatarPreviewState extends State<AvatarPreview> {
           children: [
             if (avatar.backdrop == Backdrop.none)
               ColoredBox(color: scheme.surfaceContainerHighest)
-            else
+            // The pixel style's backdrop is drawn with the avatar, in the
+            // same squares.
+            else if (avatar.style == ArtStyle.cartoon)
               ClipRect(
                 child: CustomPaint(
                   painter: BackdropPainter(
@@ -63,6 +65,7 @@ class _AvatarPreviewState extends State<AvatarPreview> {
                 avatar: avatar,
                 move: move,
                 framing: _framing,
+                backdrop: avatar.style == ArtStyle.pixel,
               ),
             ),
             Semantics(

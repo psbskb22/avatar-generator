@@ -66,28 +66,40 @@ final class Studio {
     }
   }
 
-  /// A new random look, keeping the name.
+  /// A new random look, keeping the name and style.
   void randomise() =>
-      edit(avatar.value.sameLookAs(randomAvatar(SeededRandom.fresh())));
+      edit(avatar.value.newLook(randomAvatar(SeededRandom.fresh())));
 
-  /// The look that [name] makes, the same every time, and that name.
+  /// The look that [name] makes, the same every time, and that name. The
+  /// style stays.
   void fromName(String name) {
     if (name.trim().isEmpty) return;
     edit(
-      avatar.value.copyWith(name: name.trim()).sameLookAs(avatarFromName(name)),
+      avatar.value.copyWith(name: name.trim()).newLook(avatarFromName(name)),
     );
   }
 
-  /// [preset]'s look, and its name when the avatar has none.
+  /// [preset]'s look, in the avatar's style, and its name when the avatar
+  /// has none.
   void usePreset(Avatar preset) {
     final current = avatar.value;
     edit(
-      preset.copyWith(
-        id: current.id,
-        name: current.name.trim().isEmpty ? preset.name : current.name,
-      ),
+      current
+          .copyWith(
+            name: current.name.trim().isEmpty ? preset.name : current.name,
+          )
+          .newLook(preset),
     );
   }
+
+  /// Draws the avatar in the other style: pixels for a cartoon, and back.
+  void switchStyle() => edit(
+    avatar.value.copyWith(
+      style: avatar.value.style == ArtStyle.pixel
+          ? ArtStyle.cartoon
+          : ArtStyle.pixel,
+    ),
+  );
 
   /// Opens [other] in the editor, leaving the edits behind.
   void open(Avatar other) {

@@ -9,10 +9,11 @@ void main() {
   group('Avatar', () {
     test('comes back the same from JSON', () {
       for (var seed = 0; seed < 50; seed++) {
-        final avatar = randomAvatar(
-          SeededRandom(seed),
-          name: 'Person $seed',
-        ).copyWith(id: 'id-$seed');
+        final avatar = randomAvatar(SeededRandom(seed), name: 'Person $seed')
+            .copyWith(
+              id: 'id-$seed',
+              style: ArtStyle.values[seed % ArtStyle.values.length],
+            );
         final json = jsonDecode(jsonEncode(avatar.toJson()));
         expect(Avatar.fromJson(json as Map<String, Object?>), avatar);
       }
@@ -44,13 +45,24 @@ void main() {
       expect(Avatar(name: 'x' * 60).fileName('png'), 'avatar-${'x' * 40}.png');
     });
 
-    test('sameLookAs keeps its own id and name', () {
-      const mine = Avatar(id: 'a', name: 'Mine');
+    test('a new look keeps its own id, name and style', () {
+      const mine = Avatar(id: 'a', name: 'Mine', style: ArtStyle.pixel);
       final look = presetAvatars.last;
-      final result = mine.sameLookAs(look);
+      final result = mine.newLook(look);
       expect(result.id, 'a');
       expect(result.name, 'Mine');
-      expect(result.copyWith(id: look.id, name: look.name), look);
+      expect(result.style, ArtStyle.pixel);
+      expect(
+        result.copyWith(id: look.id, name: look.name, style: look.style),
+        look,
+      );
+    });
+
+    test('is drawn as a cartoon unless it says otherwise', () {
+      expect(Avatar.fromJson(const {'name': 'Old'}).style, ArtStyle.cartoon);
+      const pixel = Avatar(style: ArtStyle.pixel);
+      expect(Avatar.fromJson(pixel.toJson()).style, ArtStyle.pixel);
+      expect(pixel, isNot(const Avatar()));
     });
   });
 

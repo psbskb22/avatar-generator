@@ -96,6 +96,14 @@ final class ExportFile {
   );
 }
 
+/// Whether an animation [timing]'s avatar has its eyes shut [time] seconds
+/// in: once, for a moment, in moves long enough to see it.
+bool blinksAt(({double seconds, int frames, int delayCs}) timing, double time) {
+  if (timing.seconds < 2) return false;
+  final at = timing.seconds * 0.55;
+  return time >= at && time < at + 0.15;
+}
+
 /// Makes PNG pictures and animated GIFs of avatars, and saves and shares
 /// them. Tests register a fake.
 class AvatarExporter {
@@ -147,7 +155,6 @@ class AvatarExporter {
     final (width, height) = options.size;
     final move = options.move;
     final timing = animationTiming(move);
-    final blinkAt = timing.seconds >= 2 ? timing.seconds * 0.55 : null;
     final frames = <Uint8List>[];
     for (var i = 0; i < timing.frames; i++) {
       final time = timing.seconds * i / timing.frames;
@@ -159,7 +166,7 @@ class AvatarExporter {
         time: time,
         backdrop: options.backdrop,
         framing: options.framing.layout,
-        blink: blinkAt != null && time >= blinkAt && time < blinkAt + 0.15,
+        blink: blinksAt(timing, time),
       );
       try {
         final data = await image.toByteData(

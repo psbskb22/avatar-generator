@@ -15,6 +15,7 @@ class AvatarPicture extends StatelessWidget {
     required this.avatar,
     this.move = AvatarMove.idle,
     this.time = 0,
+    this.blink = false,
     this.backdrop = true,
     this.framing = AvatarFraming.fit,
     this.semanticLabel,
@@ -25,6 +26,9 @@ class AvatarPicture extends StatelessWidget {
 
   /// How far into [move], in seconds.
   final double time;
+
+  /// Whether its eyes are shut.
+  final bool blink;
 
   /// Whether to draw the avatar's backdrop behind it.
   final bool backdrop;
@@ -50,8 +54,10 @@ class AvatarPicture extends StatelessWidget {
             avatar,
             move,
             time,
+            blink,
             backdrop,
             framing,
+            MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
           ),
         ),
       ),
@@ -60,8 +66,8 @@ class AvatarPicture extends StatelessWidget {
 }
 
 /// [avatar] doing [move] over and over, frame by frame as an animation of
-/// it is made: what an exported GIF will look like. Still when the device
-/// asks for less motion.
+/// it is made: what an exported GIF will look like, blinks and all. Still
+/// when the device asks for less motion.
 class AnimatedAvatarPicture extends StatefulWidget {
   const AnimatedAvatarPicture({
     super.key,
@@ -126,10 +132,12 @@ class _AnimatedAvatarPictureState extends State<AnimatedAvatarPicture>
   @override
   Widget build(BuildContext context) {
     final timing = animationTiming(widget.move);
+    final time = timing.seconds * _frame / timing.frames;
     return AvatarPicture(
       avatar: widget.avatar,
       move: widget.move,
-      time: timing.seconds * _frame / timing.frames,
+      time: time,
+      blink: blinksAt(timing, time),
       backdrop: widget.backdrop,
       framing: widget.framing,
     );
@@ -142,16 +150,20 @@ class _AvatarPainter extends CustomPainter {
     this.avatar,
     this.move,
     this.time,
+    this.blink,
     this.backdrop,
     this.framing,
+    this.pixelRatio,
   );
 
   final AvatarRenderer renderer;
   final Avatar avatar;
   final AvatarMove move;
   final double time;
+  final bool blink;
   final bool backdrop;
   final AvatarFraming Function(Size size) framing;
+  final double pixelRatio;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -163,8 +175,10 @@ class _AvatarPainter extends CustomPainter {
       avatar,
       move: move,
       time: time,
+      blink: blink,
       backdrop: backdrop,
       framing: framing,
+      pixelRatio: pixelRatio,
     );
   }
 
@@ -173,6 +187,8 @@ class _AvatarPainter extends CustomPainter {
       old.avatar != avatar ||
       old.move != move ||
       old.time != time ||
+      old.blink != blink ||
+      old.pixelRatio != pixelRatio ||
       old.backdrop != backdrop ||
       old.framing != framing ||
       old.renderer != renderer;

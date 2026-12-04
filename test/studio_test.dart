@@ -70,6 +70,22 @@ void main() {
     expect(studio.avatar.value, expected);
   });
 
+  test('keeps the style for new looks, and switches it', () {
+    studio.switchStyle();
+    expect(studio.avatar.value.style, ArtStyle.pixel);
+    studio.randomise();
+    expect(studio.avatar.value.style, ArtStyle.pixel);
+    studio.fromName('Ada');
+    expect(studio.avatar.value.style, ArtStyle.pixel);
+    studio.usePreset(presetAvatars[2]);
+    expect(studio.avatar.value.style, ArtStyle.pixel);
+    expect(studio.avatar.value.hair, presetAvatars[2].hair);
+    studio.switchStyle();
+    expect(studio.avatar.value.style, ArtStyle.cartoon);
+    studio.undo();
+    expect(studio.avatar.value.style, ArtStyle.pixel);
+  });
+
   test('randomises the look, keeping the name', () {
     studio.rename('Kim');
     studio.randomise();

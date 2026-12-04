@@ -1,11 +1,14 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:avatar_generator/app/avatar/avatar.dart';
 import 'package:avatar_generator/app/avatar/avatar_maker.dart';
 import 'package:avatar_generator/app/export/avatar_exporter.dart';
 import 'package:avatar_generator/app/rig/avatar_parts.dart';
 import 'package:avatar_generator/app/rig/avatar_rig.dart';
 import 'package:avatar_generator/app/rig/avatar_stage.dart';
+import 'package:avatar_generator/app/rig/backdrop_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_game_engine/just_game_engine.dart';
 
@@ -87,6 +90,78 @@ void main() {
       }
     },
   );
+
+  group('the pixel style', () {
+    final pixel = presetAvatars[2].copyWith(style: ArtStyle.pixel);
+    const size = ui.Size(360, 480);
+
+    test('is drawn in squares, each one colour, lined up with the avatar’s '
+        'middle and feet', () async {
+      final frame = AvatarFraming.fit(size);
+      final square = (pixelArtUnits * frame.unit).round();
+      expect(square, greaterThan(2));
+      final left = frame.centerX.round() % square - square;
+      final top = frame.groundY.round() % square - square;
+      for (final backdrop in [true, false]) {
+        final pixels = await rgba(
+          await renderer.image(
+            pixel,
+            width: 360,
+            height: 480,
+            backdrop: backdrop,
+          ),
+        );
+        int colour(int x, int y) =>
+            pixels.buffer.asUint32List()[y * size.width.toInt() + x];
+        var differ = 0;
+        for (var y = 0; y < size.height; y++) {
+          for (var x = 0; x < size.width; x++) {
+            final cornerX = math.max(0, left + (x - left) ~/ square * square);
+            final cornerY = math.max(0, top + (y - top) ~/ square * square);
+            if (colour(x, y) != colour(cornerX, cornerY)) differ++;
+          }
+        }
+        expect(differ, 0, reason: backdrop ? 'with a backdrop' : 'clear');
+      }
+    });
+
+    test('has hard edges and a see-through shadow', () async {
+      Future<Set<int>> alphas(Avatar avatar) async {
+        final pixels = await rgba(
+          await renderer.image(
+            avatar,
+            width: 360,
+            height: 480,
+            backdrop: false,
+          ),
+        );
+        return {for (var p = 3; p < pixels.length; p += 4) pixels[p]};
+      }
+
+      final pixelAlphas = await alphas(pixel);
+      expect(
+        pixelAlphas.every((a) => a == 0 || a == 255 || (a - 0x30).abs() <= 1),
+        isTrue,
+        reason: '$pixelAlphas',
+      );
+      expect(pixelAlphas, containsAll([0, 255]));
+      expect(pixelAlphas.any((a) => (a - 0x30).abs() <= 1), isTrue);
+      // The cartoon's edges are smooth.
+      final cartoonAlphas = await alphas(
+        pixel.copyWith(style: ArtStyle.cartoon),
+      );
+      expect(cartoonAlphas.where((a) => a > 64 && a < 192), isNotEmpty);
+    });
+
+    test('makes animated GIFs', () async {
+      final file = await AvatarExporter(renderer).make(
+        pixel,
+        const ExportOptions(format: ExportFormat.gif, move: AvatarMove.nod),
+      );
+      final codec = await ui.instantiateImageCodec(file.bytes);
+      expect(codec.frameCount, animationTiming(AvatarMove.nod).frames);
+    });
+  });
 
   test('a backdrop fills the picture', () async {
     final image = await renderer.image(

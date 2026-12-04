@@ -9,16 +9,19 @@ import 'package:material_ui/material_ui.dart';
 /// Where the preview's avatar comes to life. The app's plays it in
 /// just_game_engine; tests use a still picture.
 abstract interface class AvatarScene {
-  /// [avatar] doing [move], placed in its box as [framing] says, with
-  /// nothing behind it.
+  /// [avatar] doing [move], placed in its box as [framing] says, with its
+  /// backdrop behind it if [backdrop], or else nothing.
   Widget build({
     required Avatar avatar,
     required AvatarMove move,
     required AvatarFraming Function(Size size) framing,
+    bool backdrop = false,
   });
 }
 
-/// The avatar animated by just_game_engine, on the [stage].
+/// The avatar animated by just_game_engine, on the [stage]. In the pixel
+/// style it plays frame by frame instead, as its GIF would, each frame
+/// drawn in squares.
 final class EngineAvatarScene implements AvatarScene {
   EngineAvatarScene(this.stage);
 
@@ -29,7 +32,21 @@ final class EngineAvatarScene implements AvatarScene {
     required Avatar avatar,
     required AvatarMove move,
     required AvatarFraming Function(Size size) framing,
-  }) => _StageView(stage: stage, avatar: avatar, move: move, framing: framing);
+    bool backdrop = false,
+  }) => switch (avatar.style) {
+    ArtStyle.cartoon => _StageView(
+      stage: stage,
+      avatar: avatar,
+      move: move,
+      framing: framing,
+    ),
+    ArtStyle.pixel => AnimatedAvatarPicture(
+      avatar: avatar,
+      move: move,
+      backdrop: backdrop,
+      framing: framing,
+    ),
+  };
 }
 
 class _StageView extends StatefulWidget {
@@ -93,10 +110,11 @@ final class StillAvatarScene implements AvatarScene {
     required Avatar avatar,
     required AvatarMove move,
     required AvatarFraming Function(Size size) framing,
+    bool backdrop = false,
   }) => AvatarPicture(
     avatar: avatar,
     move: move,
-    backdrop: false,
+    backdrop: backdrop,
     framing: framing,
   );
 }

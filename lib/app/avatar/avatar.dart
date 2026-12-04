@@ -5,6 +5,16 @@ abstract interface class AvatarOption {
   String get label;
 }
 
+/// How the avatar is drawn: smooth, or in big square pixels.
+enum ArtStyle implements AvatarOption {
+  cartoon('Cartoon'),
+  pixel('Pixel');
+
+  const ArtStyle(this.label);
+  @override
+  final String label;
+}
+
 /// How wide the shoulders, waist and limbs are.
 enum BodyShape implements AvatarOption {
   slim('Slim'),
@@ -201,7 +211,8 @@ const clothColors = <Color>[
   Color(0xFF212121),
 ];
 
-/// A full-body avatar: its body, face, hair, clothes and backdrop.
+/// A full-body avatar: its body, face, hair, clothes and backdrop, and the
+/// [style] it is drawn in.
 ///
 /// Immutable; [copyWith] makes a changed one. [toJson] and [Avatar.fromJson]
 /// keep it on the device.
@@ -209,6 +220,7 @@ final class Avatar {
   const Avatar({
     this.id = '',
     this.name = '',
+    this.style = ArtStyle.cartoon,
     this.body = BodyShape.regular,
     this.skin = const Color(0xFFE0AC7A),
     this.eyes = EyeStyle.round,
@@ -236,6 +248,7 @@ final class Avatar {
   /// What it is called; may be empty.
   final String name;
 
+  final ArtStyle style;
   final BodyShape body;
   final Color skin;
   final EyeStyle eyes;
@@ -269,6 +282,7 @@ final class Avatar {
   Avatar copyWith({
     String? id,
     String? name,
+    ArtStyle? style,
     BodyShape? body,
     Color? skin,
     EyeStyle? eyes,
@@ -291,6 +305,7 @@ final class Avatar {
   }) => Avatar(
     id: id ?? this.id,
     name: name ?? this.name,
+    style: style ?? this.style,
     body: body ?? this.body,
     skin: skin ?? this.skin,
     eyes: eyes ?? this.eyes,
@@ -312,13 +327,16 @@ final class Avatar {
     backdropColor: backdropColor ?? this.backdropColor,
   );
 
-  /// The same look with another [id] and [name]: what a saved copy keeps.
-  Avatar sameLookAs(Avatar other) => other.copyWith(id: id, name: name);
+  /// [other]'s look with this one's [id], [name] and [style]: a new look
+  /// that keeps what the person chose.
+  Avatar newLook(Avatar other) =>
+      other.copyWith(id: id, name: name, style: style);
 
   Map<String, Object> toJson() => {
     'v': 1,
     'id': id,
     'name': name,
+    'style': style.name,
     'body': body.name,
     'skin': skin.toARGB32(),
     'eyes': eyes.name,
@@ -362,6 +380,7 @@ final class Avatar {
     return Avatar(
       id: text('id'),
       name: text('name'),
+      style: pick(ArtStyle.values, 'style', d.style),
       body: pick(BodyShape.values, 'body', d.body),
       skin: color('skin', d.skin),
       eyes: pick(EyeStyle.values, 'eyes', d.eyes),

@@ -165,7 +165,9 @@ class _EditorPanelState extends State<EditorPanel>
   Widget _page(EditorSection section, Avatar avatar) => switch (section) {
     EditorSection.start => _StartPage(
       studio: _studio,
+      avatar: avatar,
       name: _name,
+      onPicked: _edit,
       onPreset: (preset) {
         selectionFeedback();
         _studio.usePreset(preset);
@@ -374,12 +376,16 @@ const backdropColors = <Color>[
 class _StartPage extends StatelessWidget {
   const _StartPage({
     required this.studio,
+    required this.avatar,
     required this.name,
+    required this.onPicked,
     required this.onPreset,
   });
 
   final Studio studio;
+  final Avatar avatar;
   final TextEditingController name;
+  final ValueChanged<Avatar> onPicked;
   final ValueChanged<Avatar> onPreset;
 
   void _fromName() {
@@ -432,10 +438,21 @@ class _StartPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 28),
+        _Options(
+          title: 'Style',
+          values: ArtStyle.values,
+          selected: avatar.style,
+          dress: (v) => avatar.copyWith(style: v),
+          onPicked: onPicked,
+          framing: AvatarFraming.portrait,
+          backdrop: true,
+          maxTileWidth: 120,
+        ),
+        const SizedBox(height: 28),
         Text('Start from', style: theme.textTheme.titleSmall),
         const SizedBox(height: 4),
         Text(
-          'Keeps your avatar’s name.',
+          'Keeps your avatar’s name and style.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -450,7 +467,9 @@ class _StartPage extends StatelessWidget {
                 semanticLabel: 'Start from ${preset.name}',
                 aspectRatio: 0.78,
                 onTap: () => onPreset(preset),
-                picture: AvatarPicture(avatar: preset),
+                picture: AvatarPicture(
+                  avatar: preset.copyWith(style: avatar.style),
+                ),
               ),
           ],
         ),

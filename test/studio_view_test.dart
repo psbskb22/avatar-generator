@@ -9,6 +9,7 @@ import 'package:avatar_generator/app/gallery/gallery_view.dart';
 import 'package:avatar_generator/app/rig/avatar_parts.dart';
 import 'package:avatar_generator/app/rig/avatar_rig.dart';
 import 'package:avatar_generator/app/rig/avatar_stage.dart';
+import 'package:avatar_generator/app/rig/backdrop_painter.dart';
 import 'package:avatar_generator/app/settings.dart';
 import 'package:avatar_generator/app/studio/avatar_preview.dart';
 import 'package:avatar_generator/app/studio/avatar_scene.dart';
@@ -233,6 +234,33 @@ void main() {
       await tester.pump();
       expect(studio.avatar.value.name, name);
       expect(studio.avatar.value.body, presetAvatars[3].body);
+      await finish(tester);
+    });
+
+    testWidgets('draws the avatar in pixels, the style kept for new looks', (
+      tester,
+    ) async {
+      await show(tester, const Size(1280, 800));
+      Finder backdropPainter() => find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is BackdropPainter,
+      );
+      expect(backdropPainter(), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Style: Pixel'));
+      await tester.pump();
+      expect(studio.avatar.value.style, ArtStyle.pixel);
+      // The backdrop is drawn with the avatar, in the same squares.
+      expect(backdropPainter(), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.bySemanticsLabel('Start from Bjorn'));
+      await tester.pump();
+      expect(studio.avatar.value.style, ArtStyle.pixel);
+      expect(studio.avatar.value.hair, presetAvatars[3].hair);
+
+      await press(tester, LogicalKeyboardKey.keyP);
+      expect(studio.avatar.value.style, ArtStyle.cartoon);
+      expect(backdropPainter(), findsOneWidget);
       await finish(tester);
     });
 

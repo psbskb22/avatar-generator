@@ -87,6 +87,10 @@ class _StudioViewState extends State<StudioView> {
       _studio.randomise();
       return true;
     }
+    if (key == LogicalKeyboardKey.keyP) {
+      _studio.switchStyle();
+      return true;
+    }
     const digits = [
       LogicalKeyboardKey.digit1,
       LogicalKeyboardKey.digit2,
@@ -114,6 +118,7 @@ class _StudioViewState extends State<StudioView> {
     (commandKey('E'), 'Save or share an image'),
     (commandKey('O'), 'Saved avatars'),
     ('R', 'Surprise me: a new random look'),
+    ('P', 'Pixel or cartoon style'),
     ('1 – ${AvatarMove.values.length}', 'Play a move'),
     ('?', 'These shortcuts'),
   ];

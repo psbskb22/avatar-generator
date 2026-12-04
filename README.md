@@ -1,9 +1,10 @@
 # Avatar Generator
 
-Make a full-body cartoon avatar that moves. Choose its body, face, hair,
-clothes, accessories and backdrop, or let the app surprise you, or type a name:
-the same name always makes the same avatar. Watch it idle and blink, wave, nod,
-dance, jump and cheer, then save it as a picture or an animated GIF.
+Make a full-body avatar that moves, as a cartoon or in pixel art. Choose its
+body, face, hair, clothes, accessories and backdrop, or let the app surprise
+you, or type a name: the same name always makes the same avatar. Watch it idle
+and blink, wave, nod, dance, jump and cheer, then save it as a picture or an
+animated GIF.
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=com.psbskb.avatargenerator)
 
@@ -15,6 +16,10 @@ dance, jump and cheer, then save it as a picture or an animated GIF.
   backdrop: a colour, a gradient, or a park, beach or city. Every choice is
   shown as a picture of your own avatar wearing it, close up on the part it
   changes.
+- **Style**: a smooth cartoon, or pixel art, where the avatar, its backdrop,
+  every picture of it and its GIFs are drawn in big square pixels with a dark
+  line round the avatar. Surprises, names and ready-made characters keep the
+  style chosen.
 - **Start points**: six ready-made characters, a random avatar, or one made
   from a name, on the device: the same name gives the same avatar everywhere.
 - **Moves**: six animations, crossfading from one to the next, with blinking
@@ -37,7 +42,8 @@ Everything happens on the device: the app needs no network.
   the height for them, and export in a dialog.
 - **Keyboard** (desktop and web): Ctrl+Z / Ctrl+Shift+Z (⌘ on a Mac) to undo
   and redo, Ctrl+S to save, Ctrl+E to export, Ctrl+O for the saved avatars,
-  R for a surprise, 1–6 for the moves, and ? to list them all.
+  R for a surprise, P for pixels or cartoon, 1–6 for the moves, and ? to list
+  them all.
 - **Each platform's own look** where it matters: Apple-style dialogs and
   switches on iOS and macOS, predictive Back on Android, and windows on
   Windows, macOS and Linux that can't be made too small for the layout.
@@ -54,7 +60,9 @@ builds the skeleton, its skins and its animation clips in code
 (`lib/app/rig`). The engine's animator plays the moves and blends between
 them. Pictures, thumbnails and GIF frames are drawn by the same skeleton
 renderer straight into a canvas; the GIF encoder (`lib/app/export`) is the
-app's own.
+app's own. The pixel style draws the same scene small, a pixel for every
+five skeleton units, sharpens its edges, outlines the avatar and enlarges it
+square by square; its preview plays the GIF's own frames.
 
 ## Platforms
 
