@@ -94,9 +94,8 @@ flutter test
 flutter run
 ```
 
-The app icon, for every platform, is drawn by `tool/make_icons.dart` with the
-app's own avatar renderer. Run `flutter test tool/make_icons.dart` to write it
-again after changing it.
+The app icon, for every platform, is drawn by `tool/make_icons.dart`. Run
+`flutter test tool/make_icons.dart` to write it again after changing it.
 
 The app uses only the engine's 2D parts, so `pubspec.yaml` turns off the
 engine's Box2D build hook. Building for Linux needs the OpenAL and libsndfile
