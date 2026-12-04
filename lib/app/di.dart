@@ -1,6 +1,7 @@
 import 'package:avatar_generator/app/avatar/avatar_library.dart';
 import 'package:avatar_generator/app/export/avatar_exporter.dart';
 import 'package:avatar_generator/app/rig/avatar_stage.dart';
+import 'package:avatar_generator/app/settings.dart';
 import 'package:avatar_generator/app/studio/avatar_scene.dart';
 import 'package:avatar_generator/app/studio/studio.dart';
 import 'package:just_di/just_di.dart';
@@ -12,8 +13,13 @@ void registerDependencies({
   required AvatarLibrary library,
   required Studio studio,
   required AvatarScene scene,
+  required AppSettings settings,
   AvatarExporter? exporter,
 }) {
+  JustDi.registerSingleton<AppSettings>(
+    settings,
+    dispose: (settings) => settings.dispose(),
+  );
   JustDi.registerSingleton<AvatarRenderer>(renderer);
   JustDi.registerSingleton<AvatarLibrary>(
     library,

@@ -3,6 +3,7 @@ import 'package:avatar_generator/app/rig/avatar_rig.dart';
 import 'package:avatar_generator/app/rig/backdrop_painter.dart';
 import 'package:avatar_generator/app/studio/avatar_scene.dart';
 import 'package:avatar_generator/app/studio/studio.dart';
+import 'package:avatar_generator/app/theme.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:just_signals/just_signals.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class _AvatarPreviewState extends State<AvatarPreview>
 
   /// Where the avatar stands: as big as fits above the buttons.
   AvatarFraming _framing(Size size) {
-    final buttons = widget.actions.isEmpty ? 0.0 : 60.0;
+    final buttons = widget.actions.isEmpty ? 0.0 : 72.0;
     final room = Size(
       size.width,
       (size.height - buttons).clamp(1.0, double.infinity),
@@ -130,18 +131,47 @@ class _AvatarPreviewState extends State<AvatarPreview>
                 // text.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.bottomRight,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (i, action) in widget.actions.indexed) ...[
-                        if (i > 0) const SizedBox(width: 8),
-                        action,
-                      ],
-                    ],
-                  ),
+                  child: _Toolbar(actions: widget.actions),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The preview's buttons, together on a raised bar that stands out from
+/// any backdrop.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, action) in actions.indexed) ...[
+              if (i > 0) const SizedBox(width: 6),
+              action,
+            ],
           ],
         ),
       ),
@@ -203,24 +233,44 @@ class MovePicker extends StatelessWidget {
       signal: studio.move,
       builder: (context, current, _) {
         final chips = [
-          for (final move in AvatarMove.values)
+          for (final (i, move) in AvatarMove.values.indexed)
             ChoiceChip(
               avatar: Icon(iconOf(move)),
               label: Text(move.label),
+              tooltip: isDesktop ? '${move.label} (${i + 1})' : null,
               selected: move == current,
               showCheckmark: false,
-              onSelected: (_) => studio.move.value = move,
+              onSelected: (_) {
+                selectionFeedback();
+                studio.move.value = move;
+              },
             ),
         ];
         if (wrap) return Wrap(spacing: 8, runSpacing: 8, children: chips);
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(right: 8),
-          child: Row(
-            children: [
-              for (final chip in chips)
-                Padding(padding: const EdgeInsets.only(right: 8), child: chip),
+        // Fades at the ends, so it shows there are more to scroll to.
+        return ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [
+              Color(0x00000000),
+              Color(0xFF000000),
+              Color(0xFF000000),
+              Color(0x00000000),
             ],
+            stops: [0, 0.04, 0.9, 1],
+          ).createShader(bounds),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                for (final chip in chips)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: chip,
+                  ),
+              ],
+            ),
           ),
         );
       },

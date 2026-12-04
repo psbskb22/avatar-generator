@@ -46,8 +46,46 @@
 
   <title>Avatar Generator</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Shown while the app loads, until it draws its first frame. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #FFF8F5; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      font: 600 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #52443C; background: #FFF8F5; transition: opacity 200ms ease-out;
+    }
+    #loading .ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 4px solid #FFDCC5; border-top-color: #8D4F00;
+      animation: spin 0.9s linear infinite;
+    }
+    #loading.done { opacity: 0; pointer-events: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-color-scheme: dark) {
+      html, body, #loading { background: #19120C; }
+      #loading { color: #D7C3B8; }
+      #loading .ring { border-color: #6B3B00; border-top-color: #FFB783; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .ring { animation-duration: 3s; }
+    }
+  </style>
 </head>
 <body>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="ring" aria-hidden="true"></div>
+    <div>Getting your avatar ready…</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loading = document.getElementById('loading');
+      if (!loading) return;
+      loading.classList.add('done');
+      setTimeout(function () { loading.remove(); }, 250);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

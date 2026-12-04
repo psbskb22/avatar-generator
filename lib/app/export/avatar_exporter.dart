@@ -85,8 +85,7 @@ final class ExportFile {
 }
 
 /// How an animation of [move] is timed: long enough for the ground to go
-/// by in a way that loops, at 20 frames a second.
-@visibleForTesting
+/// by in a way that loops, at 20 frames a second. Previews play it too.
 ({double seconds, int frames, int delayCs}) animationTiming(AvatarMove move) {
   var loops = 1;
   if (move.groundSpeed > 0) {

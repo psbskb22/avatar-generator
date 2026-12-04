@@ -441,5 +441,34 @@ final class AvatarFraming {
     return AvatarFraming(groundY, unit, size.width / 2);
   }
 
+  /// The face, close up: eyes, brows, mouth and beard.
+  factory AvatarFraming.face(Size size) =>
+      AvatarFraming._band(size, bottom: 300, top: 470, width: 170);
+
+  /// The top half, arms down: what is worn there.
+  factory AvatarFraming.torso(Size size) =>
+      AvatarFraming._band(size, bottom: 150, top: 330, width: 230);
+
+  /// Hips to feet.
+  factory AvatarFraming.legs(Size size) =>
+      AvatarFraming._band(size, bottom: -6, top: 200, width: 200);
+
+  /// The feet and shoes.
+  factory AvatarFraming.feet(Size size) =>
+      AvatarFraming._band(size, bottom: -12, top: 70, width: 150);
+
+  /// Fills [size] with the avatar from [bottom] to [top] (skeleton units
+  /// above the ground), [width] units across, in the middle.
+  factory AvatarFraming._band(
+    Size size, {
+    required double bottom,
+    required double top,
+    required double width,
+  }) {
+    final unit = math.min(size.height / (top - bottom), size.width / width);
+    final groundY = (size.height - (top - bottom) * unit) / 2 + top * unit;
+    return AvatarFraming(groundY, unit, size.width / 2);
+  }
+
   final double groundY, unit, centerX;
 }

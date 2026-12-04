@@ -3,10 +3,13 @@ import 'package:avatar_generator/app/avatar/avatar_maker.dart';
 import 'package:avatar_generator/app/di.dart';
 import 'package:avatar_generator/app/rig/avatar_parts.dart';
 import 'package:avatar_generator/app/rig/avatar_stage.dart';
+import 'package:avatar_generator/app/settings.dart';
 import 'package:avatar_generator/app/studio/avatar_scene.dart';
 import 'package:avatar_generator/app/studio/studio.dart';
 import 'package:avatar_generator/app/studio/studio_view.dart';
 import 'package:avatar_generator/app/theme.dart';
+import 'package:just_di/just_di.dart';
+import 'package:just_signals/just_signals.dart';
 import 'package:just_storage/just_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,8 +18,10 @@ Future<void> main() async {
   // Every part of every avatar, drawn once into one picture the skeleton
   // takes its pieces from.
   final atlas = await buildAvatarAtlas();
-  final library = AvatarLibrary(storage: await JustStorage.standard());
-  await library.load();
+  final storage = await JustStorage.standard();
+  final library = AvatarLibrary(storage: storage);
+  final settings = AppSettings(storage: storage);
+  await (library.load(), settings.load()).wait;
   // The avatar open last time, or a new one.
   final avatar =
       await library.readCurrent() ?? randomAvatar(SeededRandom.fresh());
@@ -26,6 +31,7 @@ Future<void> main() async {
     library: library,
     studio: Studio(library: library, avatar: avatar),
     scene: EngineAvatarScene(stage),
+    settings: settings,
   );
   runApp(const AvatarGeneratorApp());
 }
@@ -35,12 +41,16 @@ class AvatarGeneratorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Avatar Generator',
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: const StudioView(),
+    return SignalBuilder<ThemeMode>(
+      signal: JustDi.get<AppSettings>().themeMode,
+      builder: (context, mode, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Avatar Generator',
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: mode,
+        home: const StudioView(),
+      ),
     );
   }
 }

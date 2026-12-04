@@ -13,7 +13,8 @@ wave, nod, dance, jump and cheer, then save it as a picture or an animated GIF.
   facial hair; ten hairstyles in any colour; tops, bottoms and shoes, each in
   any colour; glasses, sunglasses, a cap, a beanie or headphones; and a
   backdrop: a colour, a gradient, or a park, beach or city whose ground scrolls
-  by while the avatar walks.
+  by while the avatar walks. Every choice is shown as a picture of your own
+  avatar wearing it, close up on the part it changes.
 - **Start points**: six ready-made characters, a random avatar, or one made
   from a name, on the device: the same name gives the same avatar everywhere.
 - **Moves**: eight animations, crossfading from one to the next, with blinking
@@ -25,6 +26,23 @@ wave, nod, dance, jump and cheer, then save it as a picture or an animated GIF.
   through the system share sheet. Undo and redo for every edit.
 
 Everything happens on the device: the app needs no network.
+
+## Made for each screen
+
+- **Phones**: the avatar above, every part of the editor in tabs under it,
+  and export in a sheet from the bottom. A light tap is felt as things are
+  chosen. Tablets held upright are laid out the same, with more room.
+- **Tablets on their side, phones on their side and desktop windows**: the
+  editor beside the avatar, its parts listed down the side where there is
+  the height for them, and export in a dialog.
+- **Keyboard** (desktop and web): Ctrl+Z / Ctrl+Shift+Z (⌘ on a Mac) to undo
+  and redo, Ctrl+S to save, Ctrl+E to export, Ctrl+O for the saved avatars,
+  R for a surprise, 1–8 for the moves, and ? to list them all.
+- **Each platform's own look** where it matters: Apple-style dialogs and
+  switches on iOS and macOS, predictive Back on Android, and windows on
+  Windows, macOS and Linux that can't be made too small for the layout.
+- **Light, dark, or as the device is set**, chosen in the ⋮ menu and
+  remembered.
 
 ## How it works
 

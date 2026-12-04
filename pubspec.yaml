@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
   cupertino_icons: ^2.0.0
 
   # The avatar is drawn and animated by just_game_engine (justunknown.com);
