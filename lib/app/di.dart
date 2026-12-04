@@ -1,18 +1,30 @@
+import 'package:avatar_generator/app/avatar/avatar_library.dart';
+import 'package:avatar_generator/app/export/avatar_exporter.dart';
+import 'package:avatar_generator/app/rig/avatar_stage.dart';
+import 'package:avatar_generator/app/studio/avatar_scene.dart';
+import 'package:avatar_generator/app/studio/studio.dart';
 import 'package:just_di/just_di.dart';
 
-import 'avatar/avatar_export.dart';
-import 'avatar/avatar_store.dart';
-import 'avatar/dicebear_api.dart';
-
-/// Registers the app's services with just_di. Call once, before `runApp`.
-void registerDependencies() {
-  JustDi.registerLazySingleton<DiceBearApi>(
-    DiceBearApi.new,
-    dispose: (api) => api.close(),
+/// Registers the app's services with just_di. Call once, before `runApp`,
+/// with what [main] has set up.
+void registerDependencies({
+  required AvatarRenderer renderer,
+  required AvatarLibrary library,
+  required Studio studio,
+  required AvatarScene scene,
+  AvatarExporter? exporter,
+}) {
+  JustDi.registerSingleton<AvatarRenderer>(renderer);
+  JustDi.registerSingleton<AvatarLibrary>(
+    library,
+    dispose: (library) => library.dispose(),
   );
-  JustDi.registerLazySingleton<AvatarStore>(
-    () => AvatarStore(api: JustDi.get<DiceBearApi>())..generate(),
-    dispose: (store) => store.dispose(),
+  JustDi.registerSingleton<Studio>(
+    studio,
+    dispose: (studio) => studio.dispose(),
   );
-  JustDi.registerLazySingleton<AvatarExporter>(AvatarExporter.new);
+  JustDi.registerSingleton<AvatarScene>(scene);
+  JustDi.registerSingleton<AvatarExporter>(
+    exporter ?? AvatarExporter(renderer),
+  );
 }

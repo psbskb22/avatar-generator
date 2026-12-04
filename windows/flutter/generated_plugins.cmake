@@ -3,6 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  just_audio_engine
+  just_gamepads
+  just_inputs
   url_launcher_windows
   share_plus
 )

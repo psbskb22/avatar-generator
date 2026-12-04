@@ -19,8 +19,9 @@ import UIKit
   }
 
   /// Answers `saveImage` on the app's gallery channel (see
-  /// lib/app/avatar/avatar_saver_native.dart): adds the PNG in `bytes` to
-  /// Photos, asking for add-only access the first time.
+  /// lib/app/export/file_saver_native.dart): adds the image in `bytes` (a
+  /// PNG, or an animated GIF, which Photos keeps animated) to Photos, asking
+  /// for add-only access the first time.
   private func registerGalleryChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "com.psbskb.avatargenerator/gallery", binaryMessenger: messenger)

@@ -5,21 +5,27 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Answered by the app's own code: MainActivity.kt on Android and
-/// AppDelegate.swift on iOS. `saveImage` takes `bytes` (a PNG) and `name`,
-/// adds the image to the photo gallery, and returns the album it went to.
+/// AppDelegate.swift on iOS. `saveImage` takes `bytes`, `name` and `mime`
+/// (`image/png` or `image/gif`), adds the image to the photo gallery, and
+/// returns the album it went to.
 const galleryChannel = MethodChannel('com.psbskb.avatargenerator/gallery');
 
-/// Saves [png] to the photo gallery on Android and iOS, and to the Downloads
-/// folder elsewhere. Returns a sentence saying where.
+/// Saves the image [bytes] to the photo gallery on Android and iOS, and to
+/// the Downloads folder elsewhere. Returns a sentence saying where.
 ///
 /// Throws a [PlatformException] when the gallery refuses, for example with
 /// the code `PERMISSION_DENIED`.
-Future<String> saveAvatarImage(Uint8List png, String fileName) async {
+Future<String> saveImageFile(
+  Uint8List bytes,
+  String fileName,
+  String mimeType,
+) async {
   switch (defaultTargetPlatform) {
     case TargetPlatform.android || TargetPlatform.iOS:
       final album = await galleryChannel.invokeMethod<String>('saveImage', {
-        'bytes': png,
+        'bytes': bytes,
         'name': fileName,
+        'mime': mimeType,
       });
       return 'Saved to ${album ?? 'your photos'}';
     case TargetPlatform.macOS ||
@@ -30,7 +36,7 @@ Future<String> saveAvatarImage(Uint8List png, String fileName) async {
           await getDownloadsDirectory() ??
           await getApplicationDocumentsDirectory();
       final file = freeFile(folder, fileName);
-      await file.writeAsBytes(png, flush: true);
+      await file.writeAsBytes(bytes, flush: true);
       return 'Saved to ${file.path}';
   }
 }

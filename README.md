@@ -1,10 +1,42 @@
 # Avatar Generator
 
-Turns any name into a personal avatar, in 19 styles from
-[DiceBear](https://www.dicebear.com). The same name always gives the same
-avatar. Share it, or save it to your photo gallery.
+Make a full-body cartoon avatar that moves. Choose its body, face, hair,
+clothes, accessories and backdrop, or let the app surprise you, or type a name:
+the same name always makes the same avatar. Watch it idle and blink, walk, run,
+wave, nod, dance, jump and cheer, then save it as a picture or an animated GIF.
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=com.psbskb.avatargenerator)
+
+## What it does
+
+- **Editor**: body shape and skin tone; eyes, eye colour, eyebrows, mouth and
+  facial hair; ten hairstyles in any colour; tops, bottoms and shoes, each in
+  any colour; glasses, sunglasses, a cap, a beanie or headphones; and a
+  backdrop: a colour, a gradient, or a park, beach or city whose ground scrolls
+  by while the avatar walks.
+- **Start points**: six ready-made characters, a random avatar, or one made
+  from a name, on the device: the same name gives the same avatar everywhere.
+- **Moves**: eight animations, crossfading from one to the next, with blinking
+  all the while.
+- **Saved avatars**: kept on the device, to open, duplicate or delete. The
+  avatar being edited is kept too, so it is still there next time.
+- **Export**: a PNG picture or an animated GIF of any move, full body or head
+  and shoulders, with the backdrop or clear around the avatar. Saved, or shared
+  through the system share sheet. Undo and redo for every edit.
+
+Everything happens on the device: the app needs no network.
+
+## How it works
+
+The avatar is a 2D skeleton animated by
+[just_game_engine](https://pub.dev/packages/just_game_engine). When the app
+starts it paints every body part, hairstyle and piece of clothing into one
+texture atlas, in greys that the engine tints with the avatar's colours, and
+builds the skeleton, its skins and its animation clips in code
+(`lib/app/rig`). The engine's animator plays the moves and blends between
+them. Pictures, thumbnails and GIF frames are drawn by the same skeleton
+renderer straight into a canvas; the GIF encoder (`lib/app/export`) is the
+app's own.
 
 ## Platforms
 
@@ -19,19 +51,15 @@ Android, iOS, web, Windows, macOS and Linux.
 
 Saving to the gallery is the app's own code: `MainActivity.kt` on Android and
 `AppDelegate.swift` on iOS, behind the `com.psbskb.avatargenerator/gallery`
-channel.
-
-## Credits
-
-The avatar styles are made by different artists, several under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app shows the
-artist and licence of each style under the avatar, as DiceBear includes them
-in every image.
+channel. Animated GIFs stay animated in both galleries.
 
 ## Development
 
-Flutter 3.50 (Dart 3.14). State is held in [just_signals](https://pub.dev/packages/just_signals)
-signals and services are registered with [just_di](https://pub.dev/packages/just_di).
+Flutter 3.50 (Dart 3.14). State is held in
+[just_signals](https://pub.dev/packages/just_signals) signals, services are
+registered with [just_di](https://pub.dev/packages/just_di), avatars are kept
+with [just_storage](https://pub.dev/packages/just_storage), and the colour
+picker is [just_colours](https://pub.dev/packages/just_colours).
 
 ```sh
 flutter pub get
@@ -39,6 +67,10 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+The app uses only the engine's 2D parts, so `pubspec.yaml` turns off the
+engine's Box2D build hook. Building for Linux needs the OpenAL and libsndfile
+development packages that just_game_engine's audio links against.
 
 Release builds for Android are signed with the key described in
 `android/key.properties` (`keyAlias`, `keyPassword`, `storeFile`,

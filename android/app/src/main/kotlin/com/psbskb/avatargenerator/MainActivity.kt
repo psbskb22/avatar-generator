@@ -21,22 +21,24 @@ class MainActivity : FlutterActivity() {
     private class PendingSave(
         val bytes: ByteArray,
         val name: String,
+        val mime: String,
         val result: MethodChannel.Result,
     )
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // See lib/app/avatar/avatar_saver_native.dart.
+        // See lib/app/export/file_saver_native.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, GALLERY_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "saveImage" -> {
                         val bytes = call.argument<ByteArray>("bytes")
                         val name = call.argument<String>("name")
-                        if (bytes == null || name == null) {
-                            result.error("BAD_ARGS", "saveImage needs bytes and a name.", null)
+                        val mime = call.argument<String>("mime") ?: "image/png"
+                        if (bytes == null || name == null || !mime.startsWith("image/")) {
+                            result.error("BAD_ARGS", "saveImage needs image bytes and a name.", null)
                         } else {
-                            saveImage(bytes, name, result)
+                            saveImage(bytes, name, mime, result)
                         }
                     }
                     else -> result.notImplemented()
@@ -44,23 +46,26 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    /** Adds a PNG to the gallery, in Pictures/Avatar Generator, and answers with that album. */
-    private fun saveImage(bytes: ByteArray, name: String, result: MethodChannel.Result) {
+    /**
+     * Adds an image (a PNG or an animated GIF, as [mime] says) to the gallery, in
+     * Pictures/Avatar Generator, and answers with that album.
+     */
+    private fun saveImage(bytes: ByteArray, name: String, mime: String, result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            result.answer { saveWithMediaStore(bytes, name) }
+            result.answer { saveWithMediaStore(bytes, name, mime) }
             return
         }
         if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            result.answer { saveToPictures(bytes, name) }
+            result.answer { saveToPictures(bytes, name, mime) }
             return
         }
         if (pendingSave != null) {
             result.error("BUSY", "A storage permission request is already open.", null)
             return
         }
-        pendingSave = PendingSave(bytes, name, result)
+        pendingSave = PendingSave(bytes, name, mime, result)
         requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), STORAGE_REQUEST)
     }
 
@@ -74,7 +79,7 @@ class MainActivity : FlutterActivity() {
         val save = pendingSave ?: return
         pendingSave = null
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            save.result.answer { saveToPictures(save.bytes, save.name) }
+            save.result.answer { saveToPictures(save.bytes, save.name, save.mime) }
         } else {
             save.result.error(
                 "PERMISSION_DENIED",
@@ -86,10 +91,10 @@ class MainActivity : FlutterActivity() {
 
     /** Android 10 and later: no permission needed. MediaStore renames duplicates itself. */
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun saveWithMediaStore(bytes: ByteArray, name: String): String {
+    private fun saveWithMediaStore(bytes: ByteArray, name: String, mime: String): String {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.MIME_TYPE, mime)
             put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
@@ -110,7 +115,7 @@ class MainActivity : FlutterActivity() {
 
     /** Android 9 and older, with the storage permission granted. */
     @Suppress("DEPRECATION")
-    private fun saveToPictures(bytes: ByteArray, name: String): String {
+    private fun saveToPictures(bytes: ByteArray, name: String, mime: String): String {
         val folder = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
             ALBUM,
@@ -127,7 +132,7 @@ class MainActivity : FlutterActivity() {
             n++
         }
         file.writeBytes(bytes)
-        MediaScannerConnection.scanFile(this, arrayOf(file.path), arrayOf("image/png"), null)
+        MediaScannerConnection.scanFile(this, arrayOf(file.path), arrayOf(mime), null)
         return "Pictures/$ALBUM"
     }
 
