@@ -333,23 +333,6 @@ class _EditorPanelState extends State<EditorPanel>
           selected: avatar.backdropColor,
           onSelected: (c) => _edit(avatar.copyWith(backdropColor: c)),
         ),
-      if (avatar.backdrop.isScene)
-        Row(
-          children: [
-            Icon(
-              Icons.directions_walk,
-              size: 18,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'The ground goes by when your avatar walks or runs.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          ],
-        ),
     ]),
   };
 

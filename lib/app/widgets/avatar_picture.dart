@@ -15,7 +15,6 @@ class AvatarPicture extends StatelessWidget {
     required this.avatar,
     this.move = AvatarMove.idle,
     this.time = 0,
-    this.loop,
     this.backdrop = true,
     this.framing = AvatarFraming.fit,
     this.semanticLabel,
@@ -26,10 +25,6 @@ class AvatarPicture extends StatelessWidget {
 
   /// How far into [move], in seconds.
   final double time;
-
-  /// With [time] going round every [loop] seconds, the backdrop goes round
-  /// with it, without a jump.
-  final double? loop;
 
   /// Whether to draw the avatar's backdrop behind it.
   final bool backdrop;
@@ -55,7 +50,6 @@ class AvatarPicture extends StatelessWidget {
             avatar,
             move,
             time,
-            loop,
             backdrop,
             framing,
           ),
@@ -136,7 +130,6 @@ class _AnimatedAvatarPictureState extends State<AnimatedAvatarPicture>
       avatar: widget.avatar,
       move: widget.move,
       time: timing.seconds * _frame / timing.frames,
-      loop: timing.seconds,
       backdrop: widget.backdrop,
       framing: widget.framing,
     );
@@ -149,7 +142,6 @@ class _AvatarPainter extends CustomPainter {
     this.avatar,
     this.move,
     this.time,
-    this.loop,
     this.backdrop,
     this.framing,
   );
@@ -158,7 +150,6 @@ class _AvatarPainter extends CustomPainter {
   final Avatar avatar;
   final AvatarMove move;
   final double time;
-  final double? loop;
   final bool backdrop;
   final AvatarFraming Function(Size size) framing;
 
@@ -172,7 +163,6 @@ class _AvatarPainter extends CustomPainter {
       avatar,
       move: move,
       time: time,
-      loop: loop,
       backdrop: backdrop,
       framing: framing,
     );
@@ -183,7 +173,6 @@ class _AvatarPainter extends CustomPainter {
       old.avatar != avatar ||
       old.move != move ||
       old.time != time ||
-      old.loop != loop ||
       old.backdrop != backdrop ||
       old.framing != framing ||
       old.renderer != renderer;

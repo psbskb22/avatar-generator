@@ -137,9 +137,6 @@ final class AvatarRenderer {
   /// Paints [avatar] doing [move], [time] seconds in, onto [canvas] of
   /// [size] — its backdrop behind it unless [backdrop] is false — placed
   /// as [framing] says, its eyes shut if [blink].
-  ///
-  /// The ground scrolls by as it walks or runs. With [loop] (seconds), the
-  /// backdrop is the same at `time + loop` as at [time], for animations.
   void paint(
     Canvas canvas,
     Size size,
@@ -149,7 +146,6 @@ final class AvatarRenderer {
     bool backdrop = true,
     bool blink = false,
     AvatarFraming Function(Size size) framing = AvatarFraming.fit,
-    double? loop,
   }) {
     final frame = framing(size);
     if (backdrop) {
@@ -160,8 +156,6 @@ final class AvatarRenderer {
         color: avatar.backdropColor,
         groundY: frame.groundY,
         unit: frame.unit,
-        scroll: move.groundSpeed * time,
-        loop: loop == null ? null : move.groundSpeed * loop,
       );
     }
     final data = _data[avatar.body] ??= Skeleton2DData.of(
@@ -206,7 +200,6 @@ final class AvatarRenderer {
     bool backdrop = true,
     bool blink = false,
     AvatarFraming Function(Size size) framing = AvatarFraming.fit,
-    double? loop,
   }) {
     final recorder = ui.PictureRecorder();
     final size = Size(width.toDouble(), height.toDouble());
@@ -219,7 +212,6 @@ final class AvatarRenderer {
       backdrop: backdrop,
       blink: blink,
       framing: framing,
-      loop: loop,
     );
     final picture = recorder.endRecording();
     return picture.toImage(width, height).whenComplete(picture.dispose);

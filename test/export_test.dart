@@ -1,13 +1,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:avatar_generator/app/avatar/avatar.dart';
 import 'package:avatar_generator/app/avatar/avatar_maker.dart';
 import 'package:avatar_generator/app/export/avatar_exporter.dart';
 import 'package:avatar_generator/app/rig/avatar_parts.dart';
 import 'package:avatar_generator/app/rig/avatar_rig.dart';
 import 'package:avatar_generator/app/rig/avatar_stage.dart';
-import 'package:avatar_generator/app/rig/backdrop_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_game_engine/just_game_engine.dart';
 
@@ -16,27 +14,6 @@ Future<Uint8List> rgba(ui.Image image) async {
     format: ui.ImageByteFormat.rawStraightRgba,
   );
   return data!.buffer.asUint8List();
-}
-
-Future<ui.Image> backdrop(
-  Backdrop backdrop, {
-  required double scroll,
-  double? loop,
-}) {
-  const size = ui.Size(320, 240);
-  final recorder = ui.PictureRecorder();
-  final framing = AvatarFraming.fit(size);
-  paintBackdrop(
-    ui.Canvas(recorder),
-    size,
-    backdrop,
-    color: const ui.Color(0xFFFFFFFF),
-    groundY: framing.groundY,
-    unit: framing.unit,
-    scroll: scroll,
-    loop: loop,
-  );
-  return recorder.endRecording().toImage(320, 240);
 }
 
 void main() {
@@ -123,33 +100,15 @@ void main() {
     }
   });
 
-  test('the scenes look the same a whole loop on', () async {
-    for (final scene in [Backdrop.park, Backdrop.beach, Backdrop.city]) {
-      final at = await rgba(await backdrop(scene, scroll: 40, loop: 270));
-      final after = await rgba(
-        await backdrop(scene, scroll: 40 + 270, loop: 270),
-      );
-      expect(after, at, reason: scene.name);
-      final elsewhere = await rgba(
-        await backdrop(scene, scroll: 100, loop: 270),
-      );
-      expect(elsewhere, isNot(at), reason: '${scene.name} scrolls');
-    }
-  });
-
-  test('animations last a whole number of loops, at 20 frames a second', () {
+  test('animations last one loop of the move, at 20 frames a second', () {
     for (final move in AvatarMove.values) {
       final timing = animationTiming(move);
-      final loops = timing.seconds / move.seconds;
-      expect(loops, closeTo(loops.roundToDouble(), 1e-9), reason: move.name);
+      expect(timing.seconds, move.seconds, reason: move.name);
       expect(timing.frames / timing.seconds, closeTo(20, 0.5));
       expect(
         timing.delayCs * timing.frames,
         closeTo(timing.seconds * 100, timing.frames / 2),
       );
-      if (move.groundSpeed > 0) {
-        expect(move.groundSpeed * timing.seconds, greaterThanOrEqualTo(270));
-      }
     }
   });
 

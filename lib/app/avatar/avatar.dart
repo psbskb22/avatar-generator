@@ -142,9 +142,6 @@ enum Backdrop implements AvatarOption {
   const Backdrop(this.label);
   @override
   final String label;
-
-  /// Whether it is a place, with ground that scrolls when the avatar walks.
-  bool get isScene => this == park || this == beach || this == city;
 }
 
 /// Skin tones, light to dark.

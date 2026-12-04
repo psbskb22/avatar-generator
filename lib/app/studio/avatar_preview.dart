@@ -4,12 +4,11 @@ import 'package:avatar_generator/app/rig/backdrop_painter.dart';
 import 'package:avatar_generator/app/studio/avatar_scene.dart';
 import 'package:avatar_generator/app/studio/studio.dart';
 import 'package:avatar_generator/app/theme.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:just_signals/just_signals.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The avatar, alive in front of its backdrop, which scrolls by while it
-/// walks or runs. [actions] sit along the bottom.
+/// The avatar, alive in front of its backdrop. [actions] sit along the
+/// bottom.
 class AvatarPreview extends StatefulWidget {
   const AvatarPreview({
     super.key,
@@ -26,39 +25,7 @@ class AvatarPreview extends StatefulWidget {
   State<AvatarPreview> createState() => _AvatarPreviewState();
 }
 
-class _AvatarPreviewState extends State<AvatarPreview>
-    with SingleTickerProviderStateMixin {
-  /// How far the ground has gone by, in skeleton units.
-  final ValueNotifier<double> _scroll = ValueNotifier(0);
-  late final Ticker _ticker = createTicker(_tick);
-  Duration _last = Duration.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.studio.move.addListener(_follow);
-    _follow();
-  }
-
-  @override
-  void dispose() {
-    widget.studio.move.removeListener(_follow);
-    _ticker.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// Scrolls the ground while the avatar is going somewhere.
-  void _follow() {
-    final moving = widget.studio.move.value.groundSpeed > 0;
-    if (moving && !_ticker.isActive) {
-      _last = Duration.zero;
-      _ticker.start();
-    } else if (!moving && _ticker.isActive) {
-      _ticker.stop();
-    }
-  }
-
+class _AvatarPreviewState extends State<AvatarPreview> {
   /// Where the avatar stands: as big as fits above the buttons.
   AvatarFraming _framing(Size size) {
     final buttons = widget.actions.isEmpty ? 0.0 : 72.0;
@@ -67,12 +34,6 @@ class _AvatarPreviewState extends State<AvatarPreview>
       (size.height - buttons).clamp(1.0, double.infinity),
     );
     return AvatarFraming.fit(room);
-  }
-
-  void _tick(Duration elapsed) {
-    final seconds = (elapsed - _last).inMicroseconds / 1e6;
-    _last = elapsed;
-    _scroll.value += widget.studio.move.value.groundSpeed * seconds;
   }
 
   @override
@@ -93,7 +54,6 @@ class _AvatarPreviewState extends State<AvatarPreview>
                   painter: BackdropPainter(
                     backdrop: avatar.backdrop,
                     color: avatar.backdropColor,
-                    scroll: _scroll,
                     layout: _framing,
                   ),
                 ),
@@ -218,8 +178,6 @@ class MovePicker extends StatelessWidget {
 
   static IconData iconOf(AvatarMove move) => switch (move) {
     AvatarMove.idle => Icons.accessibility_new,
-    AvatarMove.walk => Icons.directions_walk,
-    AvatarMove.run => Icons.directions_run,
     AvatarMove.wave => Icons.waving_hand,
     AvatarMove.nod => Icons.thumb_up_alt_outlined,
     AvatarMove.dance => Icons.music_note,

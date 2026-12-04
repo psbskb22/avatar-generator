@@ -8,8 +8,6 @@ import 'package:just_game_engine/just_game_engine.dart';
 /// What the avatar does.
 enum AvatarMove {
   idle('Idle'),
-  walk('Walk'),
-  run('Run'),
   wave('Wave'),
   nod('Nod'),
   dance('Dance'),
@@ -18,13 +16,6 @@ enum AvatarMove {
 
   const AvatarMove(this.label);
   final String label;
-
-  /// How fast the ground goes by while it moves, units a second.
-  double get groundSpeed => switch (this) {
-    walk => 90,
-    run => 260,
-    _ => 0,
-  };
 
   /// How long one loop of it lasts.
   double get seconds => avatarClips[name]!.duration;
@@ -373,36 +364,6 @@ List<(double, double)> _flip(List<(double, double)> points) => [
   for (final (t, v) in points) (t, -v),
 ];
 
-/// Every key moved [by] seconds later, wrapping round a [length]-second
-/// loop: the other leg's step.
-List<(double, double)> _shift(
-  List<(double, double)> points,
-  double by,
-  double length,
-) {
-  final moved =
-      [
-          for (final (t, v) in points)
-            if (t < length) ((t + by) % length, v),
-        ]
-        ..removeWhere((p) => p.$1 == 0)
-        ..sort((a, b) => a.$1.compareTo(b.$1));
-  // A loop starts and ends on the same value.
-  final edge = _valueAt(points, (length - by) % length);
-  return [(0, edge), ...moved, (length, edge)];
-}
-
-double _valueAt(List<(double, double)> points, double t) {
-  for (var i = 0; i < points.length - 1; i++) {
-    final (t0, v0) = points[i];
-    final (t1, v1) = points[i + 1];
-    if (t >= t0 && t <= t1) {
-      return t1 == t0 ? v1 : v0 + (v1 - v0) * (t - t0) / (t1 - t0);
-    }
-  }
-  return points.last.$2;
-}
-
 Clip2D _clip(
   String name,
   double duration,
@@ -418,61 +379,6 @@ Clip2D _clip(
       },
   },
 );
-
-/// A front-on step cycle: each knee lifting in turn (the thigh shortened,
-/// as seen from in front), the arms swinging the other way.
-Clip2D _stride(
-  String name,
-  double length, {
-  required double bob,
-  required double lift,
-  required double swing,
-  required double bend,
-}) {
-  final h = length / 2, q = length / 4;
-  final thigh = [(0.0, 1.0), (q, lift), (h, 1.0), (length, 1.0)];
-  final foot = [(0.0, 1.0), (q, 1 / lift), (h, 1.0), (length, 1.0)];
-  final turn = [(0.0, 0.0), (q, 5.0), (h, 0.0), (length, 0.0)];
-  final knee = [(0.0, 0.0), (q, -8.0), (h, 0.0), (length, 0.0)];
-  final arm = [(0.0, 1.0), (q, 1.0), (h, 1.0), (3 * q, swing), (length, 1.0)];
-  final elbow = [
-    (0.0, -bend * 0.4),
-    (q, -bend * 0.2),
-    (h, -bend * 0.4),
-    (3 * q, -bend),
-    (length, -bend * 0.4),
-  ];
-  return _clip(name, length, {
-    'hips': {
-      'y': [(0, 0), (q, bob), (h, 0), (3 * q, bob), (length, 0)],
-    },
-    'spine': {
-      'rotate': [(0, 0), (q, -2), (h, 0), (3 * q, 2), (length, 0)],
-    },
-    'head': {
-      'rotate': [(0, 0), (q, 1.5), (h, 0), (3 * q, -1.5), (length, 0)],
-    },
-    'thigh.R': {'scaleY': thigh, 'rotate': turn},
-    'shin.R': {'rotate': knee},
-    'foot.R': {'scaleY': foot},
-    'thigh.L': {
-      'scaleY': _shift(thigh, h, length),
-      'rotate': _flip(_shift(turn, h, length)),
-    },
-    'shin.L': {'rotate': _flip(_shift(knee, h, length))},
-    'foot.L': {'scaleY': _shift(foot, h, length)},
-    'upperArm.R': {
-      'scaleY': arm,
-      'rotate': [(0, 6), (length, 6)],
-    },
-    'foreArm.R': {'rotate': elbow},
-    'upperArm.L': {
-      'scaleY': _shift(arm, h, length),
-      'rotate': [(0, -6), (length, -6)],
-    },
-    'foreArm.L': {'rotate': _flip(_shift(elbow, h, length))},
-  });
-}
 
 /// Arms both raised in a V, by [angle] degrees from hanging down.
 Map<String, Map<String, List<(double, double)>>> _armsUp(
@@ -511,8 +417,6 @@ final Map<String, Clip2D> avatarClips = {
       'rotate': [(0, 4), (1.2, 8), (2.4, 4)],
     },
   }),
-  'walk': _stride('walk', 1.0, bob: -6, lift: 0.8, swing: 0.88, bend: 22),
-  'run': _stride('run', 0.6, bob: -14, lift: 0.62, swing: 0.78, bend: 55),
   'wave': _clip('wave', 1.6, {
     'upperArm.R': {
       'rotate': [(0, 140), (1.6, 140)],

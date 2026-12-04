@@ -1,17 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:avatar_generator/app/avatar/avatar.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 /// Paints [backdrop] into [size]: the avatar's feet at [groundY], [unit]
-/// pixels to a skeleton unit, the ground [scroll] units along (it scrolls
-/// while the avatar walks; far things scroll slower).
-///
-/// With [loop], the picture at `scroll + loop` is the same as at [scroll],
-/// for animations that repeat: each layer's things are spaced to fit a
-/// whole number of times into how far it moves, and one that moves less
-/// than its spacing stays still.
+/// pixels to a skeleton unit.
 void paintBackdrop(
   Canvas canvas,
   Size size,
@@ -19,8 +12,6 @@ void paintBackdrop(
   required Color color,
   required double groundY,
   required double unit,
-  double scroll = 0,
-  double? loop,
 }) {
   final rect = Offset.zero & size;
   void gradient(List<Color> colors, [List<double>? stops]) => canvas.drawRect(
@@ -34,10 +25,6 @@ void paintBackdrop(
       ).createShader(rect),
   );
   final horizon = groundY - 70 * unit;
-  _Layer layer(double parallax) => _Layer(
-    scroll * unit * parallax,
-    loop == null ? null : loop * unit * parallax,
-  );
 
   switch (backdrop) {
     case Backdrop.none:
@@ -72,22 +59,21 @@ void paintBackdrop(
     case Backdrop.park:
       gradient(const [Color(0xFF81D4FA), Color(0xFFE1F5FE)]);
       _sun(canvas, Offset(size.width * 0.18, size.height * 0.16), unit);
-      _clouds(canvas, size, unit, layer(0.15));
-      _hills(canvas, size, horizon, unit, layer(0.35));
-      _trees(canvas, size, horizon, unit, layer(0.7));
+      _clouds(canvas, size, unit);
+      _hills(canvas, size, horizon, unit);
+      _trees(canvas, size, horizon, unit);
       _ground(
         canvas,
         size,
         horizon,
         unit,
-        layer(1),
         const Color(0xFF8BC34A),
         const Color(0xFF7CB342),
       );
     case Backdrop.beach:
       gradient(const [Color(0xFF4FC3F7), Color(0xFFE1F5FE)]);
       _sun(canvas, Offset(size.width * 0.8, size.height * 0.15), unit);
-      _clouds(canvas, size, unit, layer(0.15));
+      _clouds(canvas, size, unit);
       final sea = Rect.fromLTRB(0, horizon - 60 * unit, size.width, horizon);
       canvas.drawRect(
         sea,
@@ -98,25 +84,23 @@ void paintBackdrop(
             colors: [Color(0xFF0288D1), Color(0xFF4FC3F7)],
           ).createShader(sea),
       );
-      _waves(canvas, size, horizon, unit, layer(0.5));
+      _waves(canvas, size, horizon, unit);
       _ground(
         canvas,
         size,
         horizon,
         unit,
-        layer(1),
         const Color(0xFFF5DEB3),
         const Color(0xFFEBCB94),
       );
     case Backdrop.city:
       gradient(const [Color(0xFF90CAF9), Color(0xFFFFE0B2)]);
-      _buildings(canvas, size, horizon, unit, layer(0.45));
+      _buildings(canvas, size, horizon, unit);
       _ground(
         canvas,
         size,
         horizon,
         unit,
-        layer(1),
         const Color(0xFFB0BEC5),
         const Color(0xFFCFD8DC),
         dashes: true,
@@ -124,45 +108,15 @@ void paintBackdrop(
   }
 }
 
-/// How far one layer of the backdrop has scrolled, in pixels, and how far
-/// it scrolls before the picture must repeat, if it must.
-final class _Layer {
-  const _Layer(this.offset, this.loop);
-  final double offset;
-  final double? loop;
-
-  _Layer operator *(double factor) =>
-      _Layer(offset * factor, loop == null ? null : loop! * factor);
-}
-
-/// Repeats [paint] about every [spacing] pixels across [width], moved left
-/// as far as [layer] has scrolled. [paint] gets each one's place and its
-/// number, which says what it looks like.
-///
-/// When the layer must repeat, the spacing stretches a little to fit a
-/// whole number of things into the loop, and the numbers count round
-/// that many, so the last picture leads back into the first.
+/// Repeats [paint] every [spacing] pixels across [width]. [paint] gets
+/// each one's place and its number, which says what it looks like.
 void _repeat(
   double width,
   double spacing,
-  _Layer layer,
   void Function(double x, int i) paint,
 ) {
-  var offset = layer.offset;
-  int? count;
-  if (layer.loop case final loop?) {
-    count = (loop / spacing).round();
-    if (count < 1) {
-      count = null;
-      offset = 0;
-    } else {
-      spacing = loop / count;
-    }
-  }
-  final start = -(offset % spacing) - spacing;
-  final first = ((offset - offset % spacing) / spacing).round() - 1;
-  for (var x = start, i = first; x < width + spacing; x += spacing, i++) {
-    paint(x, count == null ? i : i % count);
+  for (var x = -spacing, i = -1; x < width + spacing; x += spacing, i++) {
+    paint(x, i);
   }
 }
 
@@ -178,9 +132,9 @@ void _sun(Canvas canvas, Offset at, double unit) {
     ..drawCircle(at, 30 * unit, Paint()..color = const Color(0xFFFFEE58));
 }
 
-void _clouds(Canvas canvas, Size size, double unit, _Layer layer) {
+void _clouds(Canvas canvas, Size size, double unit) {
   final paint = Paint()..color = const Color(0xDDFFFFFF);
-  _repeat(size.width, 340 * unit, layer, (x, i) {
+  _repeat(size.width, 340 * unit, (x, i) {
     final y = size.height * (0.12 + 0.16 * _hash(i));
     final s = unit * (0.8 + 0.5 * _hash(i + 7));
     canvas
@@ -193,15 +147,9 @@ void _clouds(Canvas canvas, Size size, double unit, _Layer layer) {
   });
 }
 
-void _hills(
-  Canvas canvas,
-  Size size,
-  double horizon,
-  double unit,
-  _Layer layer,
-) {
+void _hills(Canvas canvas, Size size, double horizon, double unit) {
   final paint = Paint()..color = const Color(0xFFA5D6A7);
-  _repeat(size.width, 300 * unit, layer, (x, i) {
+  _repeat(size.width, 300 * unit, (x, i) {
     final h = (70 + 50 * _hash(i)) * unit;
     canvas.drawOval(
       Rect.fromCenter(
@@ -214,17 +162,11 @@ void _hills(
   });
 }
 
-void _trees(
-  Canvas canvas,
-  Size size,
-  double horizon,
-  double unit,
-  _Layer layer,
-) {
+void _trees(Canvas canvas, Size size, double horizon, double unit) {
   final trunk = Paint()..color = const Color(0xFF8D6E63);
   final leaves = Paint()..color = const Color(0xFF66BB6A);
   final dark = Paint()..color = const Color(0xFF43A047);
-  _repeat(size.width, 260 * unit, layer, (x, i) {
+  _repeat(size.width, 260 * unit, (x, i) {
     final s = unit * (0.8 + 0.4 * _hash(i + 3));
     final cx = x + 60 * unit * _hash(i + 11);
     canvas
@@ -240,20 +182,14 @@ void _trees(
   });
 }
 
-void _waves(
-  Canvas canvas,
-  Size size,
-  double horizon,
-  double unit,
-  _Layer layer,
-) {
+void _waves(Canvas canvas, Size size, double horizon, double unit) {
   final paint = Paint()
     ..color = const Color(0x99FFFFFF)
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3 * unit
     ..strokeCap = StrokeCap.round;
   for (final (row, y) in [(0, horizon - 40 * unit), (1, horizon - 18 * unit)]) {
-    _repeat(size.width, 90 * unit, layer * (1 + row * 0.3), (x, i) {
+    _repeat(size.width, 90 * unit, (x, i) {
       canvas.drawArc(
         Rect.fromCenter(
           center: Offset(x + row * 40 * unit, y),
@@ -269,13 +205,7 @@ void _waves(
   }
 }
 
-void _buildings(
-  Canvas canvas,
-  Size size,
-  double horizon,
-  double unit,
-  _Layer layer,
-) {
+void _buildings(Canvas canvas, Size size, double horizon, double unit) {
   const colors = [
     Color(0xFF7986CB),
     Color(0xFF9575CD),
@@ -283,13 +213,12 @@ void _buildings(
     Color(0xFF4DB6AC),
   ];
   final window = Paint()..color = const Color(0xCCFFF9C4);
-  _repeat(size.width, 96 * unit, layer, (x, i) {
+  _repeat(size.width, 96 * unit, (x, i) {
     final h = (120 + 170 * _hash(i)) * unit;
     final w = 84 * unit;
     final body = Rect.fromLTWH(x, horizon - h, w, h);
     canvas.drawRect(body, Paint()..color = colors[i.abs() % colors.length]);
-    // Which windows are lit goes by their row and column, so it stays the
-    // same as the building scrolls.
+    // Which windows are lit goes by the building, its row and its column.
     var row = 0;
     for (
       var wy = body.top + 14 * unit;
@@ -315,7 +244,6 @@ void _ground(
   Size size,
   double horizon,
   double unit,
-  _Layer layer,
   Color color,
   Color stripe, {
   bool dashes = false,
@@ -327,7 +255,7 @@ void _ground(
   final paint = Paint()..color = stripe;
   if (dashes) {
     final y = horizon + (size.height - horizon) * 0.62;
-    _repeat(size.width, 120 * unit, layer, (x, i) {
+    _repeat(size.width, 120 * unit, (x, i) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, y, 60 * unit, 7 * unit),
@@ -342,7 +270,7 @@ void _ground(
     );
     return;
   }
-  _repeat(size.width, 70 * unit, layer, (x, i) {
+  _repeat(size.width, 70 * unit, (x, i) {
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(
@@ -387,15 +315,11 @@ class BackdropPainter extends CustomPainter {
   BackdropPainter({
     required this.backdrop,
     required this.color,
-    required this.scroll,
     required this.layout,
-  }) : super(repaint: scroll);
+  });
 
   final Backdrop backdrop;
   final Color color;
-
-  /// How far the ground has gone by, in skeleton units.
-  final ValueListenable<double> scroll;
 
   /// Where the feet are and how big a unit is, for a size.
   final AvatarFraming Function(Size size) layout;
@@ -410,13 +334,12 @@ class BackdropPainter extends CustomPainter {
       color: color,
       groundY: frame.groundY,
       unit: frame.unit,
-      scroll: scroll.value,
     );
   }
 
   @override
   bool shouldRepaint(BackdropPainter old) =>
-      old.backdrop != backdrop || old.color != color;
+      old.backdrop != backdrop || old.color != color || old.layout != layout;
 }
 
 /// Where the avatar stands in a picture of a size: its feet at [groundY],

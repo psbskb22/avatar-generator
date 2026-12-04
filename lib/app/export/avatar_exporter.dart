@@ -84,15 +84,10 @@ final class ExportFile {
   final String mimeType;
 }
 
-/// How an animation of [move] is timed: long enough for the ground to go
-/// by in a way that loops, at 20 frames a second. Previews play it too.
+/// How an animation of [move] is timed: one loop of it, at 20 frames a
+/// second. Previews play it too.
 ({double seconds, int frames, int delayCs}) animationTiming(AvatarMove move) {
-  var loops = 1;
-  if (move.groundSpeed > 0) {
-    // At least about 270 units of ground, so its stripes loop smoothly.
-    loops = math.max(1, (270 / (move.groundSpeed * move.seconds)).ceil());
-  }
-  final seconds = move.seconds * loops;
+  final seconds = move.seconds;
   final frames = math.max(1, (seconds * 20).round());
   return (
     seconds: seconds,
@@ -164,7 +159,6 @@ class AvatarExporter {
         time: time,
         backdrop: options.backdrop,
         framing: options.framing.layout,
-        loop: timing.seconds,
         blink: blinkAt != null && time >= blinkAt && time < blinkAt + 0.15,
       );
       try {

@@ -291,8 +291,10 @@ void main() {
       tester,
     ) async {
       await show(tester, const Size(1280, 800));
-      // Wave: a move that doesn't scroll the ground, which never settles.
-      await press(tester, LogicalKeyboardKey.digit4);
+      await press(tester, LogicalKeyboardKey.digit2);
+      expect(studio.move.value, AvatarMove.wave);
+      // Six moves: 7 is none of them.
+      await press(tester, LogicalKeyboardKey.digit7);
       expect(studio.move.value, AvatarMove.wave);
 
       final before = studio.avatar.value;
