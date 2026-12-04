@@ -1,29 +1,25 @@
-import 'package:avatar_generator/app/modules/home/bindings/home_binding.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
-import 'app/routes/app_pages.dart';
+import 'package:avatar_generator/app/di.dart';
+import 'package:avatar_generator/app/home/home_view.dart';
+import 'package:avatar_generator/app/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+  registerDependencies();
+  runApp(const AvatarGeneratorApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class AvatarGeneratorApp extends StatelessWidget {
+  const AvatarGeneratorApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Avatar Generator',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
-        useMaterial3: true,
-      ),
-      getPages: AppPages.routes,
-      initialBinding: HomeBinding(),
-      initialRoute: AppPages.INITIAL,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      home: const HomeView(),
     );
   }
 }

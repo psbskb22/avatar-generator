@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "avatar_generator" "\0"
+            VALUE "CompanyName", "com.psbskb" "\0"
+            VALUE "FileDescription", "Avatar Generator" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "avatar_generator" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2024 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.psbskb. All rights reserved." "\0"
             VALUE "OriginalFilename", "avatar_generator.exe" "\0"
-            VALUE "ProductName", "avatar_generator" "\0"
+            VALUE "ProductName", "Avatar Generator" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
