@@ -51,8 +51,8 @@ app.*.map.json
 .fvm/
 
 # Firebase config / secrets
-/firebase.json
-.firebaserc
+# (firebase.json and .firebaserc are tracked: they hold the Hosting config
+# and project ID, no keys)
 /lib/firebase_options.dart
 **/google-services.json
 **/GoogleService-Info.plist
