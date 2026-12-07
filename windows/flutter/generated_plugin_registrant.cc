@@ -6,6 +6,7 @@
 
 #include "generated_plugin_registrant.h"
 
+#include <firebase_core/firebase_core_plugin_c_api.h>
 #include <just_audio_engine/just_audio_engine_plugin.h>
 #include <just_gamepads/just_gamepads_plugin_c_api.h>
 #include <just_inputs/just_inputs_plugin_c_api.h>
@@ -13,6 +14,8 @@
 #include <share_plus/share_plus_windows_plugin_c_api.h>
 
 void RegisterPlugins(flutter::PluginRegistry* registry) {
+  FirebaseCorePluginCApiRegisterWithRegistrar(
+      registry->GetRegistrarForPlugin("FirebaseCorePluginCApi"));
   JustAudioEnginePluginRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("JustAudioEnginePlugin"));
   JustGamepadsPluginCApiRegisterWithRegistrar(
