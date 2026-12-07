@@ -8,6 +8,8 @@ import 'package:avatar_generator/app/studio/avatar_scene.dart';
 import 'package:avatar_generator/app/studio/studio.dart';
 import 'package:avatar_generator/app/studio/studio_view.dart';
 import 'package:avatar_generator/app/theme.dart';
+import 'package:avatar_generator/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:just_di/just_di.dart';
 import 'package:just_signals/just_signals.dart';
 import 'package:just_storage/just_storage.dart';
@@ -15,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Every part of every avatar, drawn once into one picture the skeleton
   // takes its pieces from.
   final atlas = await buildAvatarAtlas();
